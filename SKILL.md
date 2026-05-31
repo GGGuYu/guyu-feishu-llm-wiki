@@ -116,15 +116,15 @@ Templates 在 `references/` 目录下。本 skill fork 自 [astro-han/karpathy-l
 
 4. 创建飞书文件夹：
    ```bash
-   lark-cli drive +create-folder --title "My Wiki"
+   lark-cli drive +create-folder --name "My Wiki"
    ```
    从返回结果提取 `folder_token`，写入 `.feishu-mapping.json`。
 
 5. 创建飞书 INDEX 文档：
    ```bash
-   lark-cli docs +create --api-version v2 --content-format markdown \
+   lark-cli docs +create --api-version v2 --doc-format markdown \
      --title "知识库索引" \
-     --folder-token "<folder_token>" \
+     --parent-token "<folder_token>" \
      --content "$(cat wiki/index.md)"
    ```
    记录 `doc_token` 和 `doc_url` 到 `.feishu-mapping.json`。
@@ -217,14 +217,14 @@ INDEX.md 最后处理（等所有页面链接映射完成后），先跳过。
    - **文件类型为新增/修改，映射表中已有** → 更新飞书文档：
      ```bash
      lark-cli docs +update --api-version v2 --doc "<token>" \
-       --command overwrite --content-format markdown \
+       --command overwrite --doc-format markdown \
        --content "<转换链接后的内容>"
      ```
    - **文件类型为新增，映射表中没有** → 创建飞书文档：
      ```bash
-     lark-cli docs +create --api-version v2 --content-format markdown \
+     lark-cli docs +create --api-version v2 --doc-format markdown \
        --title "<文章标题>" \
-       --folder-token "<folder_token>" \
+       --parent-token "<folder_token>" \
        --content "<转换链接后的内容>"
      ```
      记录返回的 `doc_token` 和 `doc_url` 到 `.feishu-mapping.json`。
@@ -237,7 +237,7 @@ INDEX.md 最后处理（等所有页面链接映射完成后），先跳过。
 
 ```bash
 lark-cli docs +update --api-version v2 --doc "<index_doc_token>" \
-  --command overwrite --content-format markdown \
+  --command overwrite --doc-format markdown \
   --content "<所有链接已替换为飞书链接的完整 index.md>"
 ```
 
@@ -290,6 +290,7 @@ lark-cli docs +update --api-version v2 --doc "<index_doc_token>" \
 - wiki/ 只支持一级主题子目录。
 - 日期格式：YYYY-MM-DD。
 - lark-cli 操作文档时带 `--api-version v2`。
+- 飞书同步的文档和文件夹默认创建在「云盘 / 我的文档库」下（取决于 Agent 身份：bot 在云盘，user 在文档库）。INDEX 文档作为入口，打开即可浏览全部知识。
 - 删除本地文件时**不自动删除**飞书对应文档，需用户手动确认。
 - `.feishu-mapping.json` 不入 Git（`.gitignore`）。
 - Init 在当前工作目录执行。Ingest / Query / Lint / +sync 检查当前目录是否有 `wiki/index.md`，没有则提示先执行 Init。
