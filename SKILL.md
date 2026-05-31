@@ -172,7 +172,8 @@ Step 1-4 沿用 Karpathy LLM Wiki 的标准 ingest 逻辑。
 
 ### Step 4: Post-Ingest
 
-1. 更新 `wiki/index.md`。
+1. 更新 `wiki/index.md`。**必须使用表格格式**，每行三列：Article（链接）、Summary（一句话摘要）、Updated（日期）。参照 `references/index-template.md`。
+   - 摘要必须写，不能省略。Agent 后续查询时依赖摘要判断相关性。
 2. 追加 `wiki/log.md`：
    ```
    ## [YYYY-MM-DD] ingest | <主文章标题>
